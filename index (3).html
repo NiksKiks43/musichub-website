@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="MusicHub: a music store web app built on a 10-table relational database, with orders, reports and a live SQL lab.">
+<title>MusicHub | Music Store &amp; SQL Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237c5cff'/%3E%3Cg fill='white'%3E%3Crect x='14' y='26' width='6' height='16' rx='3'/%3E%3Crect x='24' y='18' width='6' height='28' rx='3'/%3E%3Crect x='34' y='22' width='6' height='22' rx='3'/%3E%3Crect x='44' y='30' width='6' height='10' rx='3'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{--bg:#0d0f14;--panel:#151821;--panel2:#1b1f2a;--line:#262b38;--text:#eef0f6;--muted:#8b92a5;--violet:#7c5cff;--pink:#ff5c9a;--lime:#b6f36a;--grad:linear-gradient(135deg,#7c5cff,#ff5c9a)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:14px;padding-bottom:90px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+/* Top bar */
+.top{position:sticky;top:0;z-index:20;background:#0d0f14e6;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:22px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.3px;text-decoration:none}
+.logo-mark{width:34px;height:34px;border-radius:10px;background:var(--grad);display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:8px 7px}
+.logo-mark i{width:4px;background:#fff;border-radius:2px;animation:eq 1.2s ease-in-out infinite}
+.logo-mark i:nth-child(1){height:40%;animation-delay:-.2s}.logo-mark i:nth-child(2){height:90%;animation-delay:-.5s}.logo-mark i:nth-child(3){height:65%;animation-delay:-.8s}.logo-mark i:nth-child(4){height:30%}
+@keyframes eq{50%{transform:scaleY(.45)}}
+.logo-mark i{transform-origin:bottom}
+nav.tabs{display:flex;gap:4px;flex:1}
+nav.tabs a{padding:9px 14px;border-radius:10px;color:var(--muted);text-decoration:none;font-weight:600;transition:.2s}
+nav.tabs a:hover{color:var(--text);background:var(--panel)}
+nav.tabs a.active{color:var(--text);background:var(--panel2)}
+.who{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+.who select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-width:170px}
+.cart-btn{display:flex;align-items:center;gap:8px;background:var(--grad);border:0;color:#fff;font-weight:700;padding:10px 16px;border-radius:12px}
+.cart-btn b{background:#ffffff33;border-radius:20px;padding:1px 8px;font-size:12px}
+.menu-btn{display:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;width:40px;height:40px;font-size:18px}
+/* Sections */
+section.page{display:none;padding:34px 0 30px}section.page.active{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1,h2,h3{margin:0;letter-spacing:-.5px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+.page-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:24px;flex-wrap:wrap}
+.page-head h2{font-size:30px}.page-head p{color:var(--muted);margin:6px 0 0;max-width:560px;line-height:1.6}
+/* Hero */
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:42px;background:radial-gradient(circle at 85% 20%,#ff5c9a55,transparent 45%),radial-gradient(circle at 10% 90%,#7c5cff66,transparent 50%),var(--panel);border:1px solid var(--line);margin-bottom:28px}
+.hero h1{font-size:clamp(30px,4.5vw,48px);line-height:1.05;max-width:620px}
+.hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:#b8bdcc;max-width:520px;line-height:1.7;margin:14px 0 0}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:30px}
+.stat{background:#0d0f1499;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat small{display:block;color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px}
+.stat strong{display:block;font-size:22px;margin-top:6px}
+/* Filters */
+.toolbar{display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.search{flex:1;min-width:220px;position:relative}
+.search input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 40px;outline:none}
+.search input:focus{border-color:var(--violet)}
+.search:before{content:"⌕";position:absolute;left:14px;top:50%;transform:translateY(-52%);color:var(--muted);font-size:18px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:thin}
+.chip{flex:none;background:var(--panel);border:1px solid var(--line);border-radius:30px;padding:7px 14px;font-size:12px;font-weight:600;color:var(--muted)}
+.chip.active,.chip:hover{color:#fff;border-color:transparent;background:var(--violet)}
+.filter-note{display:none;align-items:center;gap:10px;margin-bottom:12px;color:var(--muted);font-size:13px}
+.filter-note.show{display:flex}.filter-note button{background:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12px}
+/* Track list */
+.tracks{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.track-head,.track{display:grid;grid-template-columns:36px minmax(0,2.4fr) minmax(0,1.5fr) 110px 60px 80px 96px;gap:14px;align-items:center;padding:10px 18px}
+.track-head{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--line)}
+.track{border-bottom:1px solid #1f2430;transition:background .15s}.track:last-child{border-bottom:0}
+.track:hover{background:var(--panel2)}
+.track .num{color:var(--muted);text-align:center;font-size:13px}
+.track:hover .num span{display:none}.track .num button{display:none;background:none;border:0;color:var(--text);font-size:16px;padding:0}
+.track:hover .num button{display:inline}
+.t-main{display:flex;align-items:center;gap:12px;min-width:0}
+.art{flex:none;width:44px;height:44px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;text-shadow:0 1px 4px #0005;position:relative;overflow:hidden}
+.art:after{content:"";position:absolute;width:70%;height:70%;border-radius:50%;border:1.5px solid #ffffff40;right:-20%;bottom:-20%}
+.t-text{min-width:0}.t-text b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-text small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.t-text small a{text-decoration:none}.t-text small a:hover{color:var(--text);text-decoration:underline}
+.t-album{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;background:#7c5cff22;color:#b9a8ff;white-space:nowrap}
+.t-dur{color:var(--muted)}.t-price{font-weight:700}
+.add{justify-self:end;background:transparent;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-weight:700;font-size:12px;transition:.15s}
+.add:hover{border-color:var(--violet);background:#7c5cff22}
+.add.in{background:var(--lime);border-color:var(--lime);color:#111}
+.track.playing .t-text b{color:var(--lime)}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+/* Artist cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.artist{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left;transition:.2s;border-width:1px}
+.artist:hover{transform:translateY(-3px);border-color:#3a3150;background:var(--panel2)}
+.artist .avatar{width:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:44px;font-weight:800;color:#fff;margin-bottom:14px;box-shadow:0 18px 40px #0006}
+.artist b{display:block;font-size:16px}.artist small{display:block;color:var(--muted);margin-top:4px;line-height:1.5}
+/* Panels and forms */
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.panel h3{font-size:17px;margin-bottom:4px}.panel .sub{color:var(--muted);font-size:12px;margin:0 0 16px}
+.field{display:block;margin-bottom:12px}.field span{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.field select,.field input{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+.field select:focus,.field input:focus{border-color:var(--violet)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lines{border:1px solid var(--line);border-radius:12px;margin:6px 0 14px;overflow:hidden}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.line:last-child{border-bottom:0}.line b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.line small{color:var(--muted)}
+.qty{display:flex;align-items:center;gap:6px}.qty button{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--panel2)}
+.qty span{min-width:18px;text-align:center;font-weight:700}
+.total-row{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin:4px 0 16px}
+.total-row strong{font-size:24px}
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:700}
+.btn-primary{background:var(--grad);color:#fff;width:100%}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed}
+.btn-ghost{background:var(--panel2);border:1px solid var(--line)}
+.lines .empty{padding:22px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--panel)}
+td{padding:10px 12px;border-bottom:1px solid #1f2430;white-space:nowrap}
+tr:hover td{background:#ffffff05}
+.num-c{text-align:right;font-variant-numeric:tabular-nums}
+.table-wrap{overflow:auto;max-height:520px;border-radius:12px}
+.link-btn{background:none;border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600}
+.link-btn:hover{border-color:var(--violet)}
+.new-tag{font-size:10px;font-weight:800;background:var(--lime);color:#111;border-radius:6px;padding:2px 6px;margin-left:6px}
+/* Reports */
+.reports{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 80px;gap:12px;align-items:center;font-size:13px}
+.bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cfd3df}
+.bar .track-bg{height:10px;border-radius:6px;background:var(--panel2);overflow:hidden}
+.bar .fill{height:100%;border-radius:6px;background:var(--grad);transform-origin:left;animation:grow .7s ease}
+@keyframes grow{from{transform:scaleX(0)}}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.report-wide{grid-column:1/-1}
+.group-row td{background:var(--panel2);font-weight:700;color:#d9dcf0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kpis .stat{background:var(--panel)}
+/* SQL lab */
+.lab{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:start}
+.qlist{display:grid;gap:6px;max-height:640px;overflow:auto}
+.qbtn{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.qbtn b{display:block;font-size:13px}.qbtn small{color:var(--muted);font-size:11px}
+.qbtn.active,.qbtn:hover{border-color:var(--violet);background:#7c5cff1a}
+.schema{margin-top:16px}.schema details{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:6px}
+.schema summary{padding:8px 12px;cursor:pointer;font-weight:600;font-size:13px}
+.schema ul{margin:0;padding:0 12px 10px 28px;color:var(--muted);font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.8}
+.schema .pk{color:var(--lime)}.schema .fk{color:#b9a8ff}
+.editor{background:#0a0c10;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.editor-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.editor-bar b{font-size:13px}.editor-bar small{color:var(--muted)}
+textarea#sql{display:block;width:100%;min-height:200px;resize:vertical;background:transparent;border:0;outline:none;padding:16px;font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.65;color:#d6dcff;tab-size:2}
+.run{background:var(--lime);color:#111;border:0;border-radius:10px;padding:9px 16px;font-weight:800}
+.lab-status{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px;margin:12px 2px 8px;flex-wrap:wrap}
+.lab-status .ok{color:var(--lime)}.lab-status .err{color:#ff7a7a}
+.results{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.engine{display:inline-flex;align-items:center;gap:6px}.engine i{width:8px;height:8px;border-radius:50%;background:#f5b14c}.engine.on i{background:var(--lime)}
+/* Now playing */
+.player{position:fixed;left:16px;right:16px;bottom:16px;z-index:30;background:#1b1f2af2;backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:18px;padding:10px 16px;display:flex;align-items:center;gap:14px;transform:translateY(140%);transition:transform .35s ease;max-width:760px;margin:0 auto}
+.player.show{transform:none}
+.player .t-text{flex:1}
+.progress{flex:2;height:5px;border-radius:4px;background:var(--line);overflow:hidden}
+.progress div{height:100%;width:0;background:var(--grad)}
+.player button{background:none;border:0;font-size:20px;width:36px;height:36px;border-radius:50%}
+.player button:hover{background:var(--panel)}
+.player small.time{color:var(--muted);font-variant-numeric:tabular-nums}
+/* Modal and toast */
+.overlay{position:fixed;inset:0;z-index:50;background:#05060ad0;display:none;place-items:center;padding:20px}
+.overlay.show{display:grid;animation:fade .2s}
+.receipt{width:min(440px,100%);background:#fbfaf7;color:#1c1c22;border-radius:16px;padding:28px;font-size:13px;max-height:90vh;overflow:auto}
+.receipt h3{text-align:center;font-size:20px}.receipt .center{text-align:center;color:#666;font-size:12px;line-height:1.6;margin:6px 0 14px}
+.receipt .r-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0}
+.receipt hr{border:0;border-top:1px dashed #bbb;margin:12px 0}
+.receipt .r-total{font-weight:800;font-size:16px}
+.receipt .r-actions{display:flex;gap:10px;margin-top:18px}.receipt .r-actions button{flex:1;padding:10px;border-radius:10px;border:1px solid #1c1c22;background:#fff;font-weight:700;color:#1c1c22}
+.receipt .r-actions button.dark{background:#1c1c22;color:#fff}
+.toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,20px);background:var(--lime);color:#111;font-weight:700;padding:11px 18px;border-radius:12px;opacity:0;transition:.25s;z-index:60;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0;color:var(--muted);font-size:12px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+footer button{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--muted)}
+@media(max-width:980px){.stats{grid-template-columns:repeat(3,1fr)}.cols,.lab,.reports{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}
+.track-head,.track{grid-template-columns:30px minmax(0,1fr) 70px 84px}.t-album,.t-genre,.t-dur{display:none}}
+@media(max-width:760px){nav.tabs{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}nav.tabs.open{display:flex}
+.menu-btn{display:block}.who span{display:none}.who select{max-width:120px}.top .wrap{gap:10px}.wrap{padding:0 16px}.hero{padding:28px 22px}
+.cart-btn{padding:10px 12px}.cart-btn .lbl{display:none}.logo > span:last-child{display:none}.stats{grid-template-columns:repeat(2,1fr)}.stat strong{font-size:19px}.track-head span:first-child{display:none}
+.track-head,.track{grid-template-columns:minmax(0,1fr) 64px 72px;padding:10px 12px}.track .num{display:none}
+.bar{grid-template-columns:minmax(0,110px) minmax(0,1fr) 70px}.progress{display:none}.player small.time{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#browse"><span class="logo-mark"><i></i><i></i><i></i><i></i></span><span>MusicHub</span></a>
+    <nav class="tabs" id="tabs">
+      <a href="#browse" data-page="browse">Browse</a>
+      <a href="#artists" data-page="artists">Artists</a>
+      <a href="#orders" data-page="orders">Orders</a>
+      <a href="#reports" data-page="reports">Reports</a>
+      <a href="#sql" data-page="sql">SQL Lab</a>
+    </nav>
+    <label class="who"><span>Customer</span><select id="who" aria-label="Current customer"></select></label>
+    <button class="cart-btn" id="cartBtn"><span class="lbl">Order</span><b id="cartCount">0</b></button>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- BROWSE -->
+  <section class="page" id="page-browse">
+    <div class="hero">
+      <div class="eyebrow">Music store database · live demo</div>
+      <h1>Every track, order and play, <span>powered by SQL.</span></h1>
+      <p>Browse the catalogue, play tracks to log listening history, and place orders. Everything you do updates the reports and the SQL Lab in real time.</p>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="toolbar"><div class="search"><input id="q" type="search" placeholder="Search tracks, artists or albums" aria-label="Search"></div></div>
+    <div class="chips" id="genres"></div>
+    <div class="filter-note" id="artistNote"><span></span><button id="clearArtist">Show all artists</button></div>
+    <div class="tracks">
+      <div class="track-head"><span>#</span><span>Title</span><span class="t-album">Album</span><span class="t-genre">Genre</span><span class="t-dur">Time</span><span>Price</span><span></span></div>
+      <div id="trackList"></div>
+    </div>
+  </section>
+
+  <!-- ARTISTS -->
+  <section class="page" id="page-artists">
+    <div class="page-head"><div><div class="eyebrow">Artist · Album</div><h2>Artists</h2><p>Each artist links to their albums and tracks through foreign keys. Pick one to see their tracks.</p></div></div>
+    <div class="grid" id="artistGrid"></div>
+  </section>
+
+  <!-- ORDERS -->
+  <section class="page" id="page-orders">
+    <div class="page-head"><div><div class="eyebrow">OrderHeader · OrderLine</div><h2>Orders</h2><p>A new order saves one OrderHeader row and one OrderLine row per track, just like the Access form and subform.</p></div></div>
+    <div class="cols">
+      <div class="panel" id="orderForm">
+        <h3>New order</h3><p class="sub">Add tracks from Browse, then place the order.</p>
+        <label class="field"><span>Customer</span><select id="orderCustomer"></select></label>
+        <div class="row2">
+          <label class="field"><span>Order date</span><input id="orderDate" type="date"></label>
+          <label class="field"><span>Payment</span><select id="orderPay"><option>Cash</option><option>GCash</option><option>Card</option><option>PayMaya</option></select></label>
+        </div>
+        <div class="field"><span>Order lines</span></div>
+        <div class="lines" id="cartLines"></div>
+        <div class="total-row"><span>Total</span><strong id="cartTotal">₱0.00</strong></div>
+        <button class="btn btn-primary" id="placeOrder">Place order</button>
+      </div>
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+          <div><h3>Order history</h3><p class="sub" style="margin:0" id="orderCount"></p></div>
+          <select id="orderFilter" class="field" style="margin:0;width:auto;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px"></select>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Payment</th><th class="num-c">Items</th><th class="num-c">Total</th><th></th></tr></thead><tbody id="orderRows"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORTS -->
+  <section class="page" id="page-reports">
+    <div class="page-head"><div><div class="eyebrow">Reports</div><h2>Reports</h2><p>The same reports as the Access database, calculated live from the tables.</p></div></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="reports">
+      <div class="panel"><h3>Sales Summary</h3><p class="sub">Total spent per customer (SUM of quantity × unit price)</p><div class="bars" id="rSales"></div></div>
+      <div class="panel"><h3>Most Played Tracks</h3><p class="sub">Plays per track from ListeningHistory (COUNT)</p><div class="bars" id="rPlays"></div></div>
+      <div class="panel"><h3>Average Price by Genre</h3><p class="sub">AVG track price grouped by genre</p><div class="bars" id="rGenre"></div></div>
+      <div class="panel"><h3>Revenue by Payment Method</h3><p class="sub">Order totals grouped by PaymentMethod</p><div class="bars" id="rPay"></div></div>
+      <div class="panel report-wide"><h3>Track List Report</h3><p class="sub">Artist → Album → Track, joined across four tables</p><div class="table-wrap"><table><thead><tr><th>Album / Track</th><th>Genre</th><th class="num-c">Time</th><th class="num-c">Price</th></tr></thead><tbody id="rTracks"></tbody></table></div></div>
+    </div>
+  </section>
+
+  <!-- SQL LAB -->
+  <section class="page" id="page-sql">
+    <div class="page-head"><div><div class="eyebrow">SQL Lab</div><h2>Run real SQL on the database</h2><p>Pick a saved query or write your own. Queries run on SQLite inside your browser, using the current data including your new orders and plays.</p></div>
+      <span class="engine" id="engine"><i></i><span>Loading SQL engine…</span></span></div>
+    <div class="lab">
+      <div>
+        <div class="qlist" id="qlist"></div>
+        <div class="schema" id="schema"></div>
+      </div>
+      <div>
+        <div class="editor">
+          <div class="editor-bar"><div><b id="qTitle">Query</b><br><small id="qDesc"></small></div><button class="run" id="runSql">Run ▶</button></div>
+          <textarea id="sql" spellcheck="false" aria-label="SQL query"></textarea>
+        </div>
+        <div class="lab-status"><span id="labMsg"></span><span>Tip: press Ctrl + Enter to run</span></div>
+        <div class="results"><div class="table-wrap" id="labResult"></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>MusicHub · Database project by Angela Nicole O. Martinez · Sample data for demonstration</span><button id="resetDemo">Reset demo data</button></div></footer>
+
+<div class="player" id="player">
+  <div class="art" id="pArt"></div>
+  <div class="t-text"><b id="pTitle"></b><small id="pArtist"></small></div>
+  <div class="progress"><div id="pBar"></div></div>
+  <small class="time" id="pTime">0:00</small>
+  <button id="pToggle" aria-label="Pause">❚❚</button>
+  <button id="pClose" aria-label="Close player">✕</button>
+</div>
+<div class="overlay" id="overlay"><div class="receipt" id="receipt"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const BASE = {"Artist":{"cols":["ArtistID","ArtistName","Country","DebutYear"],"rows":[[1,"ABBA","Sweden",1972],[2,"Adele","United Kingdom",2006],[3,"Alicia Keys","United States",2001],[4,"Amy Winehouse","United Kingdom",2003],[5,"Arctic Monkeys","United Kingdom",2002],[6,"Bad Bunny","Puerto Rico",2016],[7,"Beyoncé","United States",1997],[8,"Billie Eilish","United States",2015],[9,"Björk","Iceland",1977],[10,"Black Sabbath","United Kingdom",1968],[11,"Bob Marley","Jamaica",1962],[12,"Burna Boy","Nigeria",2012],[13,"Celine Dion","Canada",1981],[14,"Daft Punk","France",1993],[15,"David Bowie","United Kingdom",1964],[16,"Drake","Canada",2006],[17,"Dua Lipa","United Kingdom",2015]]},"Album":{"cols":["AlbumID","ArtistID","AlbumTitle","ReleaseDate"],"rows":[[1,1,"Midnight Reflections","2019-03-15"],[2,2,"Golden Horizons","2021-06-04"],[3,3,"Echoes of You","2018-09-21"],[4,4,"Neon Dreams","2017-02-10"],[5,5,"City Lights","2020-11-13"],[6,6,"Silent Waves","2022-05-06"],[7,7,"Crimson Sky","2019-08-30"],[8,8,"Parallel Lines","2021-07-30"],[9,9,"Velvet Nights","2016-10-07"],[10,10,"Ocean Drive","2015-04-17"],[11,11,"Electric Pulse","2018-01-26"],[12,12,"Lost Frequencies","2020-03-20"],[13,13,"Gravity Falls","2017-11-17"],[14,14,"Urban Legends","2014-05-16"],[15,15,"Silver Lining","2016-01-08"],[16,16,"After Midnight","2023-02-24"],[17,17,"Wildfire","2022-10-21"]]},"Genre":{"cols":["GenreID","GenreName"],"rows":[[1,"OPM"],[2,"Pop"],[3,"Hip-Hop"],[4,"EDM"],[5,"Rock"],[6,"R&B"],[7,"Metal"],[8,"Alternative"],[9,"Soul"],[10,"Latin"],[11,"Electronic"],[12,"Lo-fi"],[13,"Progressive"],[14,"Hard Rock"],[15,"Acoustic"],[16,"Jazz"],[17,"Trap"]]},"Track":{"cols":["TrackID","AlbumID","GenreID","TrackTitle","DurationSeconds","TrackPrice"],"rows":[[1,1,1,"Leaves at Dawn",292,39.0],[2,2,2,"Golden Hour Drive",238,49.0],[3,3,3,"No Signal Tonight",210,45.0],[4,4,4,"Neon Skyline",201,55.0],[5,5,5,"City Lights (Acoustic)",264,49.0],[6,6,6,"Silent Waves",278,45.0],[7,7,7,"Crimson Sky",233,59.0],[8,8,8,"Parallel Lines",246,49.0],[9,9,9,"Velvet Nights",255,45.0],[10,10,10,"Ocean Drive",222,49.0],[11,11,11,"Electric Pulse",208,55.0],[12,12,12,"Lost Frequencies",198,39.0],[13,13,13,"Gravity Falls",315,49.0],[14,14,14,"Urban Legends",241,55.0],[15,15,15,"Silver Lining",287,45.0],[16,16,16,"After Midnight",264,49.0],[17,17,17,"Wildfire",229,55.0],[18,1,9,"Electric Soul",231,45.0],[19,2,2,"Inner Voice",219,39.0],[20,5,5,"Heartbeat City",247,49.0],[21,12,12,"Fragments",183,39.0],[22,13,13,"Gravity Shift",301,49.0],[23,16,16,"Midnight Sun",256,39.0],[24,4,4,"Northern Lights",212,39.0],[25,8,8,"Echo Chamber",238,45.0]]},"Customer":{"cols":["CustomerID","FirstName","LastName","Email","Phone","JoinDate"],"rows":[[1,"Steven","Lewis","s.lewis@example.com","09170000001","2020-07-04"],[2,"Amanda","Flores","a.flores@example.com","09170000002","2021-01-12"],[3,"Andrew","Allen","a.allen@example.com","09170000003","2021-02-03"],[4,"Anthony","Thompson","a.thompson@example.com","09170000004","2021-03-19"],[5,"Ashley","Sanchez","a.sanchez@example.com","09170000005","2021-05-07"],[6,"Betty","Perez","b.perez@example.com","09170000006","2021-08-22"],[7,"Brian","Green","b.green@example.com","09170000007","2022-01-15"],[8,"Carol","Nguyen","c.nguyen@example.com","09170000008","2022-04-09"],[9,"Donald","Clark","d.clark@example.com","09170000009","2022-06-30"],[10,"Elizabeth","Martinez","e.martinez@example.com","09170000010","2023-02-14"],[11,"Emily","Young","e.young@example.com","09170000011","2023-09-01"],[12,"James","Smith","j.smith@example.com","09170000012","2024-03-25"]]},"OrderHeader":{"cols":["OrderID","CustomerID","OrderDate","PaymentMethod"],"rows":[[1,1,"2025-02-04","GCash"],[2,1,"2025-06-11","Cash"],[3,2,"2025-03-07","Cash"],[4,2,"2025-07-14","PayMaya"],[5,3,"2025-04-10","Card"],[6,4,"2025-05-13","Cash"],[7,4,"2025-09-20","Card"],[8,5,"2025-06-16","GCash"],[9,5,"2025-10-23","Cash"],[10,6,"2025-07-19","PayMaya"],[11,7,"2025-08-22","Cash"],[12,7,"2025-12-02","Cash"],[13,8,"2025-09-25","Card"],[14,8,"2025-01-05","Cash"],[15,9,"2025-10-01","Cash"],[16,10,"2025-11-04","Cash"],[17,10,"2025-03-11","PayMaya"],[18,11,"2025-12-07","PayMaya"],[19,11,"2025-04-14","Cash"],[20,12,"2025-01-10","Card"]]},"OrderLine":{"cols":["OrderLineID","OrderID","TrackID","Quantity","UnitPrice"],"rows":[[1,1,13,1,49.0],[2,2,4,1,55.0],[3,2,12,1,39.0],[4,2,19,1,39.0],[5,3,14,1,55.0],[6,3,3,1,45.0],[7,4,19,1,39.0],[8,5,21,2,39.0],[9,5,19,1,39.0],[10,5,2,1,49.0],[11,6,5,1,49.0],[12,6,10,1,49.0],[13,6,14,2,55.0],[14,7,19,1,39.0],[15,8,18,1,45.0],[16,9,7,2,59.0],[17,9,16,2,49.0],[18,9,22,2,49.0],[19,10,10,1,49.0],[20,10,8,1,49.0],[21,11,10,2,49.0],[22,11,17,2,55.0],[23,11,16,2,49.0],[24,12,17,2,55.0],[25,13,5,2,49.0],[26,13,16,1,49.0],[27,14,19,2,39.0],[28,14,11,2,55.0],[29,14,23,2,39.0],[30,15,9,2,45.0],[31,16,24,2,39.0],[32,17,23,2,39.0],[33,17,13,1,49.0],[34,18,6,1,45.0],[35,18,20,2,49.0],[36,19,25,2,45.0],[37,20,8,1,49.0],[38,20,13,1,49.0],[39,20,16,2,49.0]]},"Playlist":{"cols":["PlaylistID","CustomerID","PlaylistName","CreatedAt"],"rows":[[1,1,"Morning Commute","2025-09-01"],[2,2,"Study Focus","2025-09-01"],[3,3,"Weekend Chill","2025-09-02"],[4,4,"Gym Mix","2025-09-02"],[5,5,"Late Night Drive","2025-09-03"],[6,9,"OPM Favorites","2025-09-04"]]},"PlaylistTrack":{"cols":["PlaylistTrackID","PlaylistID","TrackID","AddedAt"],"rows":[[1,1,13,"2025-09-01"],[2,1,18,"2025-09-01"],[3,1,9,"2025-09-01"],[4,2,5,"2025-09-01"],[5,2,14,"2025-09-01"],[6,2,18,"2025-09-01"],[7,3,9,"2025-09-02"],[8,3,23,"2025-09-02"],[9,3,14,"2025-09-02"],[10,4,12,"2025-09-02"],[11,4,22,"2025-09-02"],[12,4,13,"2025-09-02"],[13,5,8,"2025-09-03"],[14,5,5,"2025-09-03"],[15,5,3,"2025-09-03"],[16,6,6,"2025-09-04"],[17,6,5,"2025-09-04"],[18,6,8,"2025-09-04"]]},"ListeningHistory":{"cols":["ListenID","CustomerID","TrackID","ListenDateTime","Device"],"rows":[[1,1,1,"2025-10-16 11:16:00","Desktop"],[2,1,1,"2025-10-05 19:34:00","Desktop"],[3,1,20,"2025-10-19 16:08:00","Mobile"],[4,2,25,"2025-10-28 23:25:00","Tablet"],[5,2,13,"2025-10-13 09:30:00","Tablet"],[6,2,2,"2025-10-07 08:13:00","Tablet"],[7,2,6,"2025-10-04 16:38:00","Mobile"],[8,2,4,"2025-10-01 10:34:00","Mobile"],[9,3,20,"2025-10-01 08:55:00","Mobile"],[10,3,20,"2025-10-13 10:40:00","Desktop"],[11,3,12,"2025-10-20 17:30:00","Mobile"],[12,3,4,"2025-10-28 21:29:00","Tablet"],[13,4,10,"2025-10-03 10:06:00","Desktop"],[14,4,24,"2025-10-09 21:53:00","Mobile"],[15,4,17,"2025-10-01 12:33:00","Desktop"],[16,4,5,"2025-10-23 23:58:00","Mobile"],[17,4,25,"2025-10-17 15:41:00","Mobile"],[18,5,17,"2025-10-12 11:22:00","Mobile"],[19,5,18,"2025-10-18 22:21:00","Mobile"],[20,5,20,"2025-10-26 12:51:00","Mobile"],[21,5,13,"2025-10-24 13:12:00","Tablet"],[22,6,24,"2025-10-01 06:50:00","Desktop"],[23,6,16,"2025-10-09 12:44:00","Desktop"],[24,6,15,"2025-10-26 17:23:00","Mobile"],[25,6,8,"2025-10-04 13:30:00","Mobile"],[26,7,7,"2025-10-16 06:30:00","Desktop"],[27,7,21,"2025-10-03 09:58:00","Tablet"],[28,7,23,"2025-10-25 12:30:00","Mobile"],[29,7,14,"2025-10-26 16:05:00","Tablet"],[30,8,13,"2025-10-24 08:46:00","Mobile"],[31,8,6,"2025-10-05 06:09:00","Tablet"],[32,8,21,"2025-10-05 21:42:00","Desktop"],[33,8,5,"2025-10-18 23:08:00","Mobile"],[34,8,1,"2025-10-26 09:33:00","Mobile"],[35,9,7,"2025-10-27 12:01:00","Desktop"],[36,9,7,"2025-10-10 22:15:00","Desktop"],[37,9,9,"2025-10-18 19:53:00","Mobile"],[38,9,2,"2025-10-24 17:57:00","Tablet"],[39,9,22,"2025-10-19 22:26:00","Mobile"],[40,10,5,"2025-10-17 22:01:00","Tablet"],[41,10,25,"2025-10-06 06:49:00","Mobile"],[42,10,6,"2025-10-05 21:39:00","Mobile"],[43,10,18,"2025-10-02 16:43:00","Tablet"],[44,10,25,"2025-10-04 23:03:00","Mobile"],[45,10,7,"2025-10-09 07:49:00","Mobile"],[46,11,15,"2025-10-18 06:48:00","Mobile"],[47,11,15,"2025-10-11 22:38:00","Mobile"],[48,11,23,"2025-10-09 20:32:00","Tablet"],[49,11,17,"2025-10-08 22:56:00","Desktop"],[50,11,18,"2025-10-07 20:08:00","Tablet"],[51,11,4,"2025-10-13 20:20:00","Mobile"],[52,12,14,"2025-10-03 12:42:00","Desktop"],[53,12,4,"2025-10-25 10:45:00","Desktop"],[54,12,5,"2025-10-09 10:29:00","Mobile"]]}};
+</script>
+<script>
+// ---------- data ----------
+const STORE_KEY = "musichub_demo_v1";
+let extra = load();
+function load(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {orders:[],lines:[],listens:[]}; }catch(e){ return {orders:[],lines:[],listens:[]}; } }
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(extra)); }catch(e){} }
+const objs = t => BASE[t].rows.map(r => Object.fromEntries(BASE[t].cols.map((c,i)=>[c,r[i]])));
+const db = {};
+function rebuild(){
+  for (const t in BASE) db[t] = objs(t);
+  db.OrderHeader = db.OrderHeader.concat(extra.orders);
+  db.OrderLine = db.OrderLine.concat(extra.lines);
+  db.ListeningHistory = db.ListeningHistory.concat(extra.listens);
+}
+rebuild();
+const by = (t,k) => Object.fromEntries(db[t].map(r=>[r[k],r]));
+const $ = id => document.getElementById(id);
+const peso = n => "₱" + Number(n).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+const mmss = s => Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hue = n => (n*47) % 360;
+const artStyle = n => `background:linear-gradient(135deg,hsl(${hue(n)},75%,58%),hsl(${(hue(n)+60)%360},70%,42%))`;
+const custName = c => c ? c.FirstName + " " + c.LastName : "—";
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove("show"),2200); }
+function trackInfo(t){ const al=by("Album","AlbumID")[t.AlbumID], ar=by("Artist","ArtistID")[al.ArtistID], g=by("Genre","GenreID")[t.GenreID]; return {album:al,artist:ar,genre:g}; }
+function orderTotal(id){ return db.OrderLine.filter(l=>l.OrderID===id).reduce((s,l)=>s+l.Quantity*l.UnitPrice,0); }
+
+// ---------- routing ----------
+const pages = ["browse","artists","orders","reports","sql"];
+function route(){
+  let p = location.hash.slice(1); if(!pages.includes(p)) p = "browse";
+  document.querySelectorAll("section.page").forEach(s=>s.classList.toggle("active", s.id==="page-"+p));
+  document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("active", a.dataset.page===p));
+  $("tabs").classList.remove("open");
+  if(p==="orders") renderOrders();
+  if(p==="reports") renderReports();
+  if(p==="sql") initLab();
+  window.scrollTo({top:0});
+}
+window.addEventListener("hashchange", route);
+$("menuBtn").onclick = () => $("tabs").classList.toggle("open");
+
+// ---------- customer picker ----------
+let currentCustomer = 1;
+function fillCustomerSelect(sel, withAll){
+  sel.innerHTML = (withAll?'<option value="0">All customers</option>':'') + db.Customer.map(c=>`<option value="${c.CustomerID}">${esc(custName(c))}</option>`).join("");
+}
+fillCustomerSelect($("who")); fillCustomerSelect($("orderCustomer")); fillCustomerSelect($("orderFilter"), true);
+$("who").onchange = e => { currentCustomer = +e.target.value; $("orderCustomer").value = currentCustomer; toast("Now browsing as " + custName(by("Customer","CustomerID")[currentCustomer])); };
+$("orderCustomer").onchange = e => { currentCustomer = +e.target.value; $("who").value = currentCustomer; };
+
+// ---------- browse ----------
+let genreFilter = 0, artistFilter = 0, cart = [];
+function renderStats(){
+  const revenue = db.OrderLine.reduce((s,l)=>s+l.Quantity*l.UnitPrice,0);
+  const items = [["Tracks",db.Track.length],["Artists",db.Artist.length],["Genres",db.Genre.length],["Customers",db.Customer.length],["Orders",db.OrderHeader.length],["Revenue",peso(revenue)]];
+  $("stats").innerHTML = items.map(([k,v])=>`<div class="stat"><small>${k}</small><strong>${v}</strong></div>`).join("");
+}
+function renderGenres(){
+  const used = new Set(db.Track.map(t=>t.GenreID));
+  const list = db.Genre.filter(g=>used.has(g.GenreID)).sort((a,b)=>a.GenreName.localeCompare(b.GenreName));
+  $("genres").innerHTML = `<button class="chip ${genreFilter===0?"active":""}" data-g="0">All genres</button>` + list.map(g=>`<button class="chip ${genreFilter===g.GenreID?"active":""}" data-g="${g.GenreID}">${esc(g.GenreName)}</button>`).join("");
+}
+$("genres").onclick = e => { const b=e.target.closest("[data-g]"); if(!b) return; genreFilter=+b.dataset.g; renderGenres(); renderTracks(); };
+function renderTracks(){
+  const q = $("q").value.trim().toLowerCase();
+  const rows = db.Track.map(t=>({t,...trackInfo(t)})).filter(({t,album,artist,genre}) =>
+    (!genreFilter || t.GenreID===genreFilter) && (!artistFilter || artist.ArtistID===artistFilter) &&
+    (!q || (t.TrackTitle+" "+artist.ArtistName+" "+album.AlbumTitle+" "+genre.GenreName).toLowerCase().includes(q)))
+    .sort((a,b)=>a.artist.ArtistName.localeCompare(b.artist.ArtistName) || a.t.TrackTitle.localeCompare(b.t.TrackTitle));
+  const note = $("artistNote");
+  note.classList.toggle("show", !!artistFilter);
+  if(artistFilter) note.querySelector("span").textContent = "Showing tracks by " + by("Artist","ArtistID")[artistFilter].ArtistName;
+  $("trackList").innerHTML = rows.length ? rows.map(({t,album,artist,genre},i)=>`
+    <div class="track ${playing&&playing.TrackID===t.TrackID?"playing":""}" data-id="${t.TrackID}">
+      <div class="num"><span>${i+1}</span><button data-play="${t.TrackID}" aria-label="Play ${esc(t.TrackTitle)}">▶</button></div>
+      <div class="t-main"><div class="art" style="${artStyle(album.AlbumID)}">${esc(album.AlbumTitle[0])}</div>
+        <div class="t-text"><b>${esc(t.TrackTitle)}</b><small><a href="#browse" data-artist="${artist.ArtistID}">${esc(artist.ArtistName)}</a></small></div></div>
+      <div class="t-album">${esc(album.AlbumTitle)}</div>
+      <div class="t-genre"><span class="pill">${esc(genre.GenreName)}</span></div>
+      <div class="t-dur">${mmss(t.DurationSeconds)}</div>
+      <div class="t-price">${peso(t.TrackPrice)}</div>
+      <button class="add ${cart.some(c=>c.TrackID===t.TrackID)?"in":""}" data-add="${t.TrackID}">${cart.some(c=>c.TrackID===t.TrackID)?"✓ Added":"+ Add"}</button>
+    </div>`).join("") : '<div class="empty">No tracks match your search.</div>';
+}
+$("q").addEventListener("input", renderTracks);
+$("clearArtist").onclick = () => { artistFilter = 0; renderTracks(); };
+$("trackList").addEventListener("click", e => {
+  const a = e.target.closest("[data-artist]"); if(a){ e.preventDefault(); artistFilter=+a.dataset.artist; renderTracks(); return; }
+  const p = e.target.closest("[data-play]"); if(p){ play(+p.dataset.play); return; }
+  const add = e.target.closest("[data-add]"); if(add){ addToCart(+add.dataset.add); }
+});
+$("trackList").addEventListener("dblclick", e => { const r=e.target.closest(".track"); if(r && !e.target.closest("button,a")) play(+r.dataset.id); });
+
+// ---------- artists ----------
+function renderArtists(){
+  $("artistGrid").innerHTML = db.Artist.slice().sort((a,b)=>a.ArtistName.localeCompare(b.ArtistName)).map(a=>{
+    const albums = db.Album.filter(al=>al.ArtistID===a.ArtistID);
+    const tracks = db.Track.filter(t=>albums.some(al=>al.AlbumID===t.AlbumID)).length;
+    return `<button class="artist" data-artist="${a.ArtistID}"><div class="avatar" style="${artStyle(a.ArtistID*3)}">${esc(a.ArtistName[0])}</div>
+      <b>${esc(a.ArtistName)}</b><small>${esc(a.Country)} · since ${a.DebutYear}<br>${albums.map(al=>esc(al.AlbumTitle)).join(", ")} · ${tracks} track${tracks===1?"":"s"}</small></button>`;
+  }).join("");
+}
+$("artistGrid").onclick = e => { const b=e.target.closest("[data-artist]"); if(!b) return; artistFilter=+b.dataset.artist; genreFilter=0; renderGenres(); location.hash="browse"; renderTracks(); };
+
+// ---------- player (logs ListeningHistory) ----------
+let playing = null, pTimer = null, pSec = 0, paused = false;
+const DEMO_LEN = 30;
+function play(id){
+  const t = by("Track","TrackID")[id], info = trackInfo(t);
+  playing = t; pSec = 0; paused = false;
+  $("pArt").style.cssText = artStyle(info.album.AlbumID); $("pArt").textContent = info.album.AlbumTitle[0];
+  $("pTitle").textContent = t.TrackTitle; $("pArtist").textContent = info.artist.ArtistName + " · 30-second demo";
+  $("pToggle").textContent = "❚❚"; $("player").classList.add("show");
+  const now = new Date(), stamp = now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0")+" "+now.toTimeString().slice(0,8);
+  const nextId = Math.max(0,...db.ListeningHistory.map(l=>l.ListenID)) + 1;
+  extra.listens.push({ListenID:nextId,CustomerID:currentCustomer,TrackID:id,ListenDateTime:stamp,Device:innerWidth<760?"Mobile":"Desktop"});
+  save(); rebuild(); renderTracks();
+  toast("Play logged to ListeningHistory");
+  clearInterval(pTimer);
+  pTimer = setInterval(()=>{ if(paused) return; pSec++; $("pBar").style.width = (pSec/DEMO_LEN*100)+"%"; $("pTime").textContent = mmss(pSec);
+    if(pSec>=DEMO_LEN){ clearInterval(pTimer); $("pToggle").textContent="▶"; paused=true; } },1000);
+  $("pBar").style.width="0%"; $("pTime").textContent="0:00";
+}
+$("pToggle").onclick = () => { if(!playing) return; if(pSec>=DEMO_LEN){ play(playing.TrackID); return; } paused=!paused; $("pToggle").textContent = paused?"▶":"❚❚"; };
+$("pClose").onclick = () => { clearInterval(pTimer); playing=null; $("player").classList.remove("show"); renderTracks(); };
+
+// ---------- cart / new order ----------
+function addToCart(id){
+  const line = cart.find(c=>c.TrackID===id);
+  if(line){ cart = cart.filter(c=>c.TrackID!==id); toast("Removed from order"); }
+  else { cart.push({TrackID:id,Quantity:1}); toast("Added to order"); }
+  updateCart(); renderTracks();
+}
+function updateCart(){
+  $("cartCount").textContent = cart.reduce((n,c)=>n+c.Quantity,0);
+  const tracks = by("Track","TrackID");
+  $("cartLines").innerHTML = cart.length ? cart.map(c=>{ const t=tracks[c.TrackID], i=trackInfo(t);
+    return `<div class="line"><div><b>${esc(t.TrackTitle)}</b><small>${esc(i.artist.ArtistName)} · ${peso(t.TrackPrice)}</small></div>
+      <div class="qty"><button data-q="${c.TrackID}" data-d="-1" aria-label="Less">−</button><span>${c.Quantity}</span><button data-q="${c.TrackID}" data-d="1" aria-label="More">+</button></div>
+      <b>${peso(t.TrackPrice*c.Quantity)}</b></div>`; }).join("") : '<div class="empty">No tracks yet. Go to <a href="#browse">Browse</a> and click + Add.</div>';
+  $("cartTotal").textContent = peso(cart.reduce((s,c)=>s+tracks[c.TrackID].TrackPrice*c.Quantity,0));
+  $("placeOrder").disabled = !cart.length;
+}
+$("cartLines").onclick = e => { const b=e.target.closest("[data-q]"); if(!b) return; const c=cart.find(x=>x.TrackID===+b.dataset.q);
+  c.Quantity += +b.dataset.d; if(c.Quantity<=0) cart=cart.filter(x=>x!==c); if(c.Quantity>10) c.Quantity=10; updateCart(); renderTracks(); };
+$("cartBtn").onclick = () => { location.hash = "orders"; };
+$("placeOrder").onclick = () => {
+  if(!cart.length) return;
+  const date = $("orderDate").value; if(!date){ toast("Pick an order date"); return; }
+  const tracks = by("Track","TrackID");
+  const orderId = Math.max(...db.OrderHeader.map(o=>o.OrderID)) + 1;
+  let lineId = Math.max(...db.OrderLine.map(l=>l.OrderLineID));
+  extra.orders.push({OrderID:orderId,CustomerID:+$("orderCustomer").value,OrderDate:date,PaymentMethod:$("orderPay").value,isNew:true});
+  cart.forEach(c=>extra.lines.push({OrderLineID:++lineId,OrderID:orderId,TrackID:c.TrackID,Quantity:c.Quantity,UnitPrice:tracks[c.TrackID].TrackPrice}));
+  save(); rebuild(); cart=[]; updateCart(); renderTracks(); renderStats(); renderOrders(); showReceipt(orderId);
+  toast("Order #" + orderId + " saved");
+};
+
+// ---------- order history ----------
+function renderOrders(){
+  const f = +$("orderFilter").value, cust = by("Customer","CustomerID");
+  const list = db.OrderHeader.filter(o=>!f || o.CustomerID===f).sort((a,b)=>b.OrderID-a.OrderID);
+  $("orderCount").textContent = list.length + " order" + (list.length===1?"":"s");
+  $("orderRows").innerHTML = list.map(o=>{ const items=db.OrderLine.filter(l=>l.OrderID===o.OrderID).reduce((n,l)=>n+l.Quantity,0);
+    return `<tr><td>#${o.OrderID}${o.isNew?'<span class="new-tag">NEW</span>':""}</td><td>${esc(custName(cust[o.CustomerID]))}</td><td>${o.OrderDate}</td><td>${esc(o.PaymentMethod)}</td>
+      <td class="num-c">${items}</td><td class="num-c">${peso(orderTotal(o.OrderID))}</td><td><button class="link-btn" data-receipt="${o.OrderID}">Receipt</button></td></tr>`; }).join("") || '<tr><td colspan="7" class="empty">No orders.</td></tr>';
+}
+$("orderFilter").onchange = renderOrders;
+$("orderRows").onclick = e => { const b=e.target.closest("[data-receipt]"); if(b) showReceipt(+b.dataset.receipt); };
+function showReceipt(id){
+  const o = by("OrderHeader","OrderID")[id], c = by("Customer","CustomerID")[o.CustomerID], tracks = by("Track","TrackID");
+  const lines = db.OrderLine.filter(l=>l.OrderID===id);
+  $("receipt").innerHTML = `<h3>MusicHub</h3><div class="center">Digital music store<br>Thank you for your purchase!</div>
+    <div class="r-row"><span>Order</span><b>#${id}</b></div><div class="r-row"><span>Date</span><span>${o.OrderDate}</span></div>
+    <div class="r-row"><span>Customer</span><span>${esc(custName(c))}</span></div><div class="r-row"><span>Payment</span><span>${esc(o.PaymentMethod)}</span></div><hr>
+    ${lines.map(l=>`<div class="r-row"><span>${esc(tracks[l.TrackID].TrackTitle)} × ${l.Quantity}</span><span>${peso(l.Quantity*l.UnitPrice)}</span></div>`).join("")}
+    <hr><div class="r-row r-total"><span>TOTAL</span><span>${peso(orderTotal(id))}</span></div>
+    <div class="r-actions"><button onclick="window.print()">Print</button><button class="dark" id="closeReceipt">Done</button></div>`;
+  $("overlay").classList.add("show"); $("closeReceipt").onclick = () => $("overlay").classList.remove("show");
+}
+$("overlay").onclick = e => { if(e.target.id==="overlay") $("overlay").classList.remove("show"); };
+document.addEventListener("keydown", e => { if(e.key==="Escape") $("overlay").classList.remove("show"); });
+
+// ---------- reports ----------
+function bars(el, rows, fmt){
+  const max = Math.max(...rows.map(r=>r[1]), 1);
+  $(el).innerHTML = rows.map(([k,v])=>`<div class="bar"><span title="${esc(k)}">${esc(k)}</span><div class="track-bg"><div class="fill" style="width:${v/max*100}%"></div></div><b>${fmt(v)}</b></div>`).join("") || '<div class="empty">No data.</div>';
+}
+function renderReports(){
+  const cust = by("Customer","CustomerID"), tracks = by("Track","TrackID"), orders = by("OrderHeader","OrderID");
+  const revenue = db.OrderLine.reduce((s,l)=>s+l.Quantity*l.UnitPrice,0), sold = db.OrderLine.reduce((n,l)=>n+l.Quantity,0);
+  $("kpis").innerHTML = [["Revenue",peso(revenue)],["Orders",db.OrderHeader.length],["Tracks sold",sold],["Plays logged",db.ListeningHistory.length]].map(([k,v])=>`<div class="stat"><small>${k}</small><strong>${v}</strong></div>`).join("");
+  const spent = {}; db.OrderLine.forEach(l=>{ const n=custName(cust[orders[l.OrderID].CustomerID]); spent[n]=(spent[n]||0)+l.Quantity*l.UnitPrice; });
+  bars("rSales", Object.entries(spent).sort((a,b)=>b[1]-a[1]), peso);
+  const plays = {}; db.ListeningHistory.forEach(l=>{ const n=tracks[l.TrackID].TrackTitle; plays[n]=(plays[n]||0)+1; });
+  bars("rPlays", Object.entries(plays).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,10), v=>v+" play"+(v===1?"":"s"));
+  const g = {}; db.Track.forEach(t=>{ const n=by("Genre","GenreID")[t.GenreID].GenreName; (g[n]=g[n]||[]).push(t.TrackPrice); });
+  bars("rGenre", Object.entries(g).map(([k,v])=>[k,v.reduce((a,b)=>a+b,0)/v.length]).sort((a,b)=>b[1]-a[1]), peso);
+  const pay = {}; db.OrderLine.forEach(l=>{ const m=orders[l.OrderID].PaymentMethod; pay[m]=(pay[m]||0)+l.Quantity*l.UnitPrice; });
+  bars("rPay", Object.entries(pay).sort((a,b)=>b[1]-a[1]), peso);
+  const rows = []; db.Artist.slice().sort((a,b)=>a.ArtistName.localeCompare(b.ArtistName)).forEach(a=>{
+    db.Album.filter(al=>al.ArtistID===a.ArtistID).forEach(al=>{
+      rows.push(`<tr class="group-row"><td colspan="4">${esc(a.ArtistName)} — ${esc(al.AlbumTitle)} (${al.ReleaseDate.slice(0,4)})</td></tr>`);
+      db.Track.filter(t=>t.AlbumID===al.AlbumID).sort((x,y)=>x.TrackTitle.localeCompare(y.TrackTitle)).forEach(t=>rows.push(`<tr><td style="padding-left:26px">${esc(t.TrackTitle)}</td><td>${esc(by("Genre","GenreID")[t.GenreID].GenreName)}</td><td class="num-c">${mmss(t.DurationSeconds)}</td><td class="num-c">${peso(t.TrackPrice)}</td></tr>`));
+    });
+  });
+  $("rTracks").innerHTML = rows.join("");
+}
+
+// ---------- SQL lab ----------
+const QUERIES = [
+ {id:"Q01",name:"Artist list",desc:"SELECT + ORDER BY",sql:"SELECT ArtistName, Country, DebutYear\nFROM Artist\nORDER BY ArtistName;"},
+ {id:"Q02",name:"Tracks under ₱50",desc:"SELECT + WHERE",sql:"SELECT TrackTitle, TrackPrice\nFROM Track\nWHERE TrackPrice < 50\nORDER BY TrackPrice, TrackTitle;"},
+ {id:"Q03",name:"Customers joined since 2022",desc:"WHERE on a date",sql:"SELECT FirstName, LastName, Email, JoinDate\nFROM Customer\nWHERE JoinDate >= '2022-01-01'\nORDER BY JoinDate;"},
+ {id:"Q04",name:"Full track list",desc:"4-table INNER JOIN",sql:"SELECT Artist.ArtistName, Album.AlbumTitle, Track.TrackTitle,\n       Genre.GenreName, Track.DurationSeconds, Track.TrackPrice\nFROM Artist\nINNER JOIN Album ON Artist.ArtistID = Album.ArtistID\nINNER JOIN Track ON Album.AlbumID = Track.AlbumID\nINNER JOIN Genre ON Track.GenreID = Genre.GenreID\nORDER BY Artist.ArtistName, Album.AlbumTitle, Track.TrackTitle;"},
+ {id:"Q05",name:"Order details (receipt)",desc:"JOIN + calculated column",sql:"SELECT OrderHeader.OrderID, OrderHeader.OrderDate,\n       Customer.FirstName || ' ' || Customer.LastName AS CustomerName,\n       Track.TrackTitle, OrderLine.Quantity, OrderLine.UnitPrice,\n       OrderLine.Quantity * OrderLine.UnitPrice AS LineTotal\nFROM OrderHeader\nINNER JOIN Customer ON OrderHeader.CustomerID = Customer.CustomerID\nINNER JOIN OrderLine ON OrderHeader.OrderID = OrderLine.OrderID\nINNER JOIN Track ON OrderLine.TrackID = Track.TrackID\nORDER BY OrderHeader.OrderID DESC;"},
+ {id:"Q06",name:"Playlist contents",desc:"Junction table + COUNT",sql:"SELECT Playlist.PlaylistName,\n       Customer.FirstName || ' ' || Customer.LastName AS Owner,\n       COUNT(PlaylistTrack.TrackID) AS Tracks\nFROM Playlist\nINNER JOIN Customer ON Playlist.CustomerID = Customer.CustomerID\nLEFT JOIN PlaylistTrack ON Playlist.PlaylistID = PlaylistTrack.PlaylistID\nGROUP BY Playlist.PlaylistID\nORDER BY Tracks DESC;"},
+ {id:"Q07",name:"Order totals",desc:"GROUP BY + SUM",sql:"SELECT OrderHeader.OrderID,\n       SUM(OrderLine.Quantity * OrderLine.UnitPrice) AS OrderTotal\nFROM OrderHeader\nINNER JOIN OrderLine ON OrderHeader.OrderID = OrderLine.OrderID\nGROUP BY OrderHeader.OrderID\nORDER BY OrderHeader.OrderID;"},
+ {id:"Q08",name:"Customer totals",desc:"Sales Summary Report",sql:"SELECT Customer.FirstName || ' ' || Customer.LastName AS CustomerName,\n       SUM(OrderLine.Quantity * OrderLine.UnitPrice) AS TotalSpent\nFROM Customer\nINNER JOIN OrderHeader ON Customer.CustomerID = OrderHeader.CustomerID\nINNER JOIN OrderLine ON OrderHeader.OrderID = OrderLine.OrderID\nGROUP BY Customer.CustomerID\nORDER BY TotalSpent DESC;"},
+ {id:"Q09",name:"Most played tracks",desc:"COUNT + GROUP BY",sql:"SELECT Track.TrackTitle, COUNT(ListeningHistory.ListenID) AS PlayCount\nFROM Track\nINNER JOIN ListeningHistory ON Track.TrackID = ListeningHistory.TrackID\nGROUP BY Track.TrackID\nORDER BY PlayCount DESC, Track.TrackTitle;"},
+ {id:"Q10",name:"Customer listening summary",desc:"COUNT per customer",sql:"SELECT Customer.FirstName || ' ' || Customer.LastName AS CustomerName,\n       COUNT(ListeningHistory.ListenID) AS TotalPlays\nFROM Customer\nINNER JOIN ListeningHistory ON Customer.CustomerID = ListeningHistory.CustomerID\nGROUP BY Customer.CustomerID\nORDER BY TotalPlays DESC;"},
+ {id:"Q11",name:"Average price by genre",desc:"AVG + ROUND",sql:"SELECT Genre.GenreName, ROUND(AVG(Track.TrackPrice), 2) AS AvgPrice\nFROM Genre\nINNER JOIN Track ON Genre.GenreID = Track.GenreID\nGROUP BY Genre.GenreID\nORDER BY AvgPrice DESC;"},
+ {id:"Q12",name:"Tracks per album",desc:"COUNT + HAVING",sql:"SELECT Album.AlbumTitle, COUNT(Track.TrackID) AS TrackCount\nFROM Album\nINNER JOIN Track ON Album.AlbumID = Track.AlbumID\nGROUP BY Album.AlbumID\nHAVING COUNT(Track.TrackID) >= 1\nORDER BY TrackCount DESC, Album.AlbumTitle;"}
+];
+// Fallback results (used only if the SQL engine cannot load, e.g. offline)
+function fallback(id){
+  const T=by("Track","TrackID"), C=by("Customer","CustomerID"), O=by("OrderHeader","OrderID"), A=by("Album","AlbumID"), R=by("Artist","ArtistID"), G=by("Genre","GenreID");
+  const cn = c => custName(c), sum = (a,f)=>a.reduce((s,x)=>s+f(x),0);
+  const grp = (arr,key,val) => { const m=new Map(); arr.forEach(x=>{const k=key(x); m.set(k,(m.get(k)||0)+val(x));}); return [...m]; };
+  switch(id){
+    case "Q01": return {cols:["ArtistName","Country","DebutYear"],rows:db.Artist.slice().sort((a,b)=>a.ArtistName.localeCompare(b.ArtistName)).map(a=>[a.ArtistName,a.Country,a.DebutYear])};
+    case "Q02": return {cols:["TrackTitle","TrackPrice"],rows:db.Track.filter(t=>t.TrackPrice<50).sort((a,b)=>a.TrackPrice-b.TrackPrice||a.TrackTitle.localeCompare(b.TrackTitle)).map(t=>[t.TrackTitle,t.TrackPrice])};
+    case "Q03": return {cols:["FirstName","LastName","Email","JoinDate"],rows:db.Customer.filter(c=>c.JoinDate>="2022-01-01").sort((a,b)=>a.JoinDate.localeCompare(b.JoinDate)).map(c=>[c.FirstName,c.LastName,c.Email,c.JoinDate])};
+    case "Q04": return {cols:["ArtistName","AlbumTitle","TrackTitle","GenreName","DurationSeconds","TrackPrice"],rows:db.Track.map(t=>[R[A[t.AlbumID].ArtistID].ArtistName,A[t.AlbumID].AlbumTitle,t.TrackTitle,G[t.GenreID].GenreName,t.DurationSeconds,t.TrackPrice]).sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1])||a[2].localeCompare(b[2]))};
+    case "Q05": return {cols:["OrderID","OrderDate","CustomerName","TrackTitle","Quantity","UnitPrice","LineTotal"],rows:db.OrderLine.slice().sort((a,b)=>b.OrderID-a.OrderID).map(l=>[l.OrderID,O[l.OrderID].OrderDate,cn(C[O[l.OrderID].CustomerID]),T[l.TrackID].TrackTitle,l.Quantity,l.UnitPrice,l.Quantity*l.UnitPrice])};
+    case "Q06": return {cols:["PlaylistName","Owner","Tracks"],rows:db.Playlist.map(p=>[p.PlaylistName,cn(C[p.CustomerID]),db.PlaylistTrack.filter(x=>x.PlaylistID===p.PlaylistID).length]).sort((a,b)=>b[2]-a[2])};
+    case "Q07": return {cols:["OrderID","OrderTotal"],rows:db.OrderHeader.map(o=>[o.OrderID,orderTotal(o.OrderID)]).filter(r=>r[1]>0).sort((a,b)=>a[0]-b[0])};
+    case "Q08": return {cols:["CustomerName","TotalSpent"],rows:grp(db.OrderLine,l=>cn(C[O[l.OrderID].CustomerID]),l=>l.Quantity*l.UnitPrice).sort((a,b)=>b[1]-a[1])};
+    case "Q09": return {cols:["TrackTitle","PlayCount"],rows:grp(db.ListeningHistory,l=>T[l.TrackID].TrackTitle,()=>1).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))};
+    case "Q10": return {cols:["CustomerName","TotalPlays"],rows:grp(db.ListeningHistory,l=>cn(C[l.CustomerID]),()=>1).sort((a,b)=>b[1]-a[1])};
+    case "Q11": { const g=new Map(); db.Track.forEach(t=>{const k=G[t.GenreID].GenreName; g.set(k,(g.get(k)||[]).concat(t.TrackPrice));}); return {cols:["GenreName","AvgPrice"],rows:[...g].map(([k,v])=>[k,Math.round(sum(v,x=>x)/v.length*100)/100]).sort((a,b)=>b[1]-a[1])}; }
+    case "Q12": return {cols:["AlbumTitle","TrackCount"],rows:grp(db.Track,t=>A[t.AlbumID].AlbumTitle,()=>1).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))};
+  }
+}
+let SQL = null, labReady = false, currentQ = QUERIES[0];
+function initLab(){
+  if(labReady) return; labReady = true;
+  $("qlist").innerHTML = QUERIES.map(q=>`<button class="qbtn" data-q="${q.id}"><b>${q.id} · ${esc(q.name)}</b><small>${esc(q.desc)}</small></button>`).join("");
+  $("schema").innerHTML = '<div class="eyebrow" style="margin:6px 0 8px">Tables</div>' + Object.keys(BASE).map(t=>`<details><summary>${t} <small style="color:var(--muted)">(${db[t].length})</small></summary><ul>${BASE[t].cols.map((c,i)=>`<li class="${i===0?"pk":(/ID$/.test(c)?"fk":"")}">${c}${i===0?" · PK":(/ID$/.test(c)?" · FK":"")}</li>`).join("")}</ul></details>`).join("");
+  $("schema").addEventListener("dblclick", e => { const s=e.target.closest("summary"); if(s){ $("sql").value = "SELECT *\nFROM " + s.textContent.split(" ")[0] + "\nLIMIT 20;"; runSql(); } });
+  $("qlist").onclick = e => { const b=e.target.closest("[data-q]"); if(b) pick(b.dataset.q); };
+  pick("Q01");
+  loadEngine();
+}
+function pick(id){
+  currentQ = QUERIES.find(q=>q.id===id);
+  document.querySelectorAll(".qbtn").forEach(b=>b.classList.toggle("active", b.dataset.q===id));
+  $("qTitle").textContent = currentQ.id + " · " + currentQ.name; $("qDesc").textContent = currentQ.desc;
+  $("sql").value = currentQ.sql; runSql();
+}
+function loadEngine(){
+  const s = document.createElement("script");
+  s.src = "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js";
+  s.onload = () => initSqlJs({locateFile: f => "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/" + f})
+    .then(lib => { SQL = lib; $("engine").classList.add("on"); $("engine").lastChild.textContent = "SQLite engine ready"; runSql(); })
+    .catch(engineFailed);
+  s.onerror = engineFailed;
+  document.head.appendChild(s);
+}
+function engineFailed(){ $("engine").lastChild.textContent = "Offline mode: saved queries only"; runSql(); }
+function buildDb(){
+  const d = new SQL.Database();
+  for(const t in BASE){
+    const cols = BASE[t].cols;
+    d.run(`CREATE TABLE ${t} (${cols.map((c,i)=>c+(i===0?" INTEGER PRIMARY KEY":"")).join(", ")})`);
+    const stmt = d.prepare(`INSERT INTO ${t} VALUES (${cols.map(()=>"?").join(",")})`);
+    db[t].forEach(r=>stmt.run(cols.map(c=>r[c])));
+    stmt.free();
+  }
+  return d;
+}
+function showResult(res, ms, note){
+  if(!res || !res.cols.length){ $("labResult").innerHTML = '<div class="empty">Statement ran. No rows to show.</div>'; $("labMsg").innerHTML = `<span class="ok">✓ Done</span>${note||""}`; return; }
+  const fmt = (c,v) => typeof v==="number" && /Price|Total|Spent/i.test(c) ? peso(v) : v===null ? "NULL" : esc(v);
+  $("labResult").innerHTML = `<table><thead><tr>${res.cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${res.rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${typeof v==="number"?"num-c":""}">${fmt(res.cols[i],v)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  $("labMsg").innerHTML = `<span class="ok">✓ ${res.rows.length} row${res.rows.length===1?"":"s"}</span>${ms!=null?" · "+ms+" ms":""}${note||""}`;
+}
+function runSql(){
+  const text = $("sql").value.trim(); if(!text) return;
+  if(!SQL){
+    const isSaved = currentQ && text === currentQ.sql.trim();
+    if(isSaved){ showResult(fallback(currentQ.id), null, " · offline preview"); }
+    else { $("labResult").innerHTML = '<div class="empty">The SQL engine needs an internet connection to run custom queries. Saved queries still show their results.</div>'; $("labMsg").innerHTML = '<span class="err">Engine not loaded</span>'; }
+    return;
+  }
+  const t0 = performance.now();
+  try{
+    const d = buildDb(); const out = d.exec(text); d.close();
+    const last = out[out.length-1];
+    showResult(last ? {cols:last.columns, rows:last.values} : null, Math.round(performance.now()-t0), /^\s*(insert|update|delete|drop|create|alter)/i.test(text) ? " · changes are not saved (sandbox)" : "");
+  }catch(err){ $("labResult").innerHTML = ""; $("labMsg").innerHTML = '<span class="err">✕ ' + esc(err.message) + "</span>"; }
+}
+$("runSql").onclick = runSql;
+$("sql").addEventListener("keydown", e => { if((e.ctrlKey||e.metaKey) && e.key==="Enter"){ e.preventDefault(); runSql(); } });
+
+// ---------- reset ----------
+$("resetDemo").onclick = () => { if(!confirm("Remove the orders and plays you added in this browser?")) return; extra={orders:[],lines:[],listens:[]}; save(); rebuild(); cart=[]; updateCart(); renderAll(); toast("Demo data reset"); };
+
+// ---------- start ----------
+function renderAll(){ renderStats(); renderGenres(); renderTracks(); renderArtists(); renderOrders(); }
+$("orderDate").value = new Date().toISOString().slice(0,10);
+updateCart(); renderAll(); route();
+</script>
+</body>
+</html>
